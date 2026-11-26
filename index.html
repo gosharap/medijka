@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EDE3">
+<title>5 законов медицинского контента</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preload" href="fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500 800;font-display:swap;
+  src:url(fonts/manrope-cyrillic.woff2) format('woff2');
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500 800;font-display:swap;
+  src:url(fonts/manrope-latin-ext.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500 800;font-display:swap;
+  src:url(fonts/manrope-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* Фирменная палитра (та же, что в презентациях и роликах) */
+:root{
+  --milk:#F4EDE3; --card:#FBF8F3; --sand:#EAE1D5;
+  --brown:#412922; --brown-2:#6E5650;
+  --blue:#8DA3C6; --blue-deep:#6F86AA; --blue-soft:#D9E1EE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--milk)}
+body{
+  min-height:100vh;min-height:100dvh;
+  font-family:'Manrope',-apple-system,'Helvetica Neue','Segoe UI',Arial,sans-serif;
+  color:var(--brown);-webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+.page{
+  max-width:520px;margin:0 auto;
+  padding:28px 20px calc(28px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:22px;
+}
+
+/* Шапка */
+.pill{
+  align-self:flex-start;
+  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--brown);background:var(--blue-soft);
+  padding:6px 11px;border-radius:999px;
+}
+h1{
+  font-size:clamp(30px,8.6vw,40px);font-weight:800;line-height:1.08;letter-spacing:-.02em;
+  margin-top:12px;
+}
+/* голубой маркер под словами — как в слайдах */
+.mark{
+  background:linear-gradient(transparent 62%, var(--blue) 62%, var(--blue) 92%, transparent 92%);
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 2px;
+}
+.sub{
+  margin-top:12px;
+  font-size:17px;font-weight:500;line-height:1.4;color:var(--brown-2);
+}
+
+/* Видео */
+.player{
+  position:relative;aspect-ratio:16/9;width:100%;
+  border-radius:18px;overflow:hidden;background:var(--brown);
+  box-shadow:0 14px 34px -14px rgba(65,41,34,.45);
+}
+.player video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.cover{
+  position:absolute;inset:0;border:0;padding:0;cursor:pointer;
+  background:transparent;display:grid;place-items:center;
+}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover::after{ /* лёгкое затемнение, чтобы кнопка читалась */
+  content:"";position:absolute;inset:0;background:rgba(65,41,34,.18);
+}
+.play{
+  position:relative;z-index:1;width:72px;height:72px;border-radius:50%;
+  background:var(--milk);display:grid;place-items:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+.play svg{width:26px;height:26px;margin-left:4px;fill:var(--brown)}
+.dur{
+  position:absolute;z-index:1;right:10px;bottom:10px;
+  font-size:12px;font-weight:700;color:var(--milk);
+  background:rgba(65,41,34,.82);padding:5px 9px;border-radius:8px;
+}
+.player.playing .cover{display:none}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+/* Текст и кнопка */
+.cta-text{
+  font-size:17px;font-weight:600;line-height:1.45;
+  background:var(--card);border-radius:16px;padding:16px 18px;
+}
+.cta-text b{font-weight:800}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:58px;padding:0 20px;border:0;border-radius:16px;
+  background:var(--brown);color:var(--milk);
+  font:800 18px/1 'Manrope',-apple-system,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.01em;
+  text-decoration:none;cursor:pointer;
+  box-shadow:0 10px 24px -10px rgba(65,41,34,.6);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.btn:active{transform:scale(.98);box-shadow:0 6px 14px -8px rgba(65,41,34,.6)}
+.btn svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* Плавное появление */
+.rise{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+.d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.31s}.d4{animation-delay:.44s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .rise{animation:none;opacity:1;transform:none}
+  .play{animation:none}
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="rise d1">
+    <span class="pill">Видеоурок · 19 минут</span>
+    <h1>5 законов <span class="mark">медицинского контента</span></h1>
+    <p class="sub">Как врачу набирать просмотры и получать пациентов через Reels</p>
+  </header>
+
+  <div class="player rise d2" id="player">
+    <video id="vsl" src="vsl.mp4" poster="poster.jpg" preload="metadata"
+           playsinline webkit-playsinline controlslist="nodownload" disablepictureinpicture></video>
+    <button class="cover" id="cover" aria-label="Смотреть видео">
+      <img src="poster.jpg" alt="">
+      <span class="play"><svg viewBox="0 0 24 24"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg></span>
+      <span class="dur">19:20</span>
+    </button>
+  </div>
+
+  <p class="cta-text rise d3">Чтобы попасть в <b>Медийку</b> и получить разбор аккаунта от&nbsp;меня&nbsp;— нажимай на кнопку</p>
+
+  <a class="btn rise d4" id="join" href="https://t.me/MedReels_Bot">
+    Вступить в Медийку
+    <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </a>
+
+</main>
+
+<script>
+(function(){
+  var BOT = 'https://t.me/MedReels_Bot';
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var inTg = !!(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
+
+  if (inTg) {
+    try { tg.ready(); tg.expand(); } catch(e){}
+    try { tg.setHeaderColor('#F4EDE3'); tg.setBackgroundColor('#F4EDE3'); } catch(e){}
+    try { if (tg.setBottomBarColor) tg.setBottomBarColor('#F4EDE3'); } catch(e){}
+    try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch(e){}
+  }
+
+  // Видео: обложка с кнопкой ▶, по тапу — воспроизведение со звуком и обычные элементы управления
+  var player = document.getElementById('player');
+  var video  = document.getElementById('vsl');
+  document.getElementById('cover').addEventListener('click', function(){
+    player.classList.add('playing');
+    video.controls = true;
+    var p = video.play();
+    if (p && p.catch) p.catch(function(){ /* браузер не дал запустить — элементы управления уже видны */ });
+  });
+
+  // Кнопка: открыть бота оплаты внутри Telegram
+  document.getElementById('join').addEventListener('click', function(ev){
+    if (!inTg) return;               // вне Telegram — обычная ссылка
+    ev.preventDefault();
+    try { video.pause(); } catch(e){}
+    try { tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); } catch(e){}
+    try { tg.openTelegramLink(BOT); } catch(e){ location.href = BOT; }
+  });
+})();
+</script>
+</body>
+</html>
