@@ -107,6 +107,9 @@ h1{
 .btn:active{transform:scale(.98);box-shadow:0 6px 14px -8px rgba(65,41,34,.6)}
 .btn svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
+.legal{margin-top:-8px;text-align:center;font-size:12px;line-height:1.4;color:var(--brown-2)}
+.legal a{color:var(--brown-2);text-decoration-color:var(--blue);text-underline-offset:2px}
+
 /* Плавное появление */
 .rise{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
 .d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.31s}.d4{animation-delay:.44s}
@@ -143,9 +146,30 @@ h1{
     <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>
 
+  <p class="legal rise d4">Открывая страницу, вы соглашаетесь с&nbsp;<a href="privacy.html">политикой конфиденциальности</a></p>
+
 </main>
 
 <script>
+/* ===== Аналитика: Яндекс Метрика (серверы в России, бесплатно) =====
+   YM_ID — номер счётчика. Пока 0 — аналитика выключена, страница работает как обычно.
+   Что уходит в Метрику (параметры визита, их читает скрипт отчёта):
+     src      — метка источника из ссылки t.me/бот/app?startapp=<метка>
+     tg_id    — числовой Telegram ID (имя и @username НЕ отправляются)
+     ev       — app_open | vsl_play | vsl_25 | vsl_50 | vsl_75 | vsl_95 | vsl_end | cta_click
+     vsl_t    — начало каждого просмотренного 15-секундного отрезка видео (кривая удержания)
+   Цели в Метрике (JavaScript-событие) — те же имена, что ev. */
+var YM_ID = 114699722;
+var BUCKET = 15;
+
+(function(){
+  if (!YM_ID) { window.ym = function(){ var cb = arguments[3]; if (typeof cb === 'function') cb(); }; return; }
+  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+  })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+  ym(YM_ID, 'init', {clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true});
+})();
+
 (function(){
   var BOT = 'https://t.me/MedReels_Bot';
   var tg = window.Telegram && window.Telegram.WebApp;
@@ -158,23 +182,55 @@ h1{
     try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch(e){}
   }
 
-  // Видео: обложка с кнопкой ▶, по тапу — воспроизведение со звуком и обычные элементы управления
+  // --- кто и откуда ---
+  var unsafe = (inTg && tg.initDataUnsafe) || {};
+  var qs = new URLSearchParams(location.search);
+  var src = (unsafe.start_param || qs.get('startapp') || qs.get('src') || (inTg ? 'direct' : 'web')).slice(0, 64);
+  var tgId = unsafe.user && unsafe.user.id ? String(unsafe.user.id) : '';
+
+  function track(ev, cb){
+    try { ym(YM_ID, 'reachGoal', ev, {ev: ev}, cb); } catch(e){ if (cb) cb(); }
+  }
+  try {
+    var p = {src: src};
+    if (tgId) { p.tg_id = tgId; ym(YM_ID, 'setUserID', tgId); ym(YM_ID, 'userParams', {UserID: tgId}); }
+    ym(YM_ID, 'params', p);
+  } catch(e){}
+  track('app_open');
+
+  // --- видео ---
   var player = document.getElementById('player');
   var video  = document.getElementById('vsl');
+  var played = false, seen = {}, marks = {25:0, 50:0, 75:0, 95:0};
+
   document.getElementById('cover').addEventListener('click', function(){
     player.classList.add('playing');
     video.controls = true;
-    var p = video.play();
-    if (p && p.catch) p.catch(function(){ /* браузер не дал запустить — элементы управления уже видны */ });
+    var pr = video.play();
+    if (pr && pr.catch) pr.catch(function(){ /* браузер не дал запустить — элементы управления уже видны */ });
   });
+  video.addEventListener('playing', function(){
+    if (!played) { played = true; track('vsl_play'); }
+  });
+  video.addEventListener('timeupdate', function(){
+    if (video.paused || video.seeking) return;
+    var t = video.currentTime, d = video.duration || 0;
+    var b = Math.floor(t / BUCKET) * BUCKET;
+    if (!seen[b]) { seen[b] = 1; try { ym(YM_ID, 'params', {vsl_t: b}); } catch(e){} }
+    if (d) for (var k in marks) if (!marks[k] && t >= d * k / 100) { marks[k] = 1; track('vsl_' + k); }
+  });
+  video.addEventListener('ended', function(){ track('vsl_end'); });
 
-  // Кнопка: открыть бота оплаты внутри Telegram
+  // --- кнопка: открыть бота оплаты внутри Telegram ---
   document.getElementById('join').addEventListener('click', function(ev){
-    if (!inTg) return;               // вне Telegram — обычная ссылка
+    if (!inTg) { track('cta_click'); return; }   // вне Telegram — обычная ссылка
     ev.preventDefault();
     try { video.pause(); } catch(e){}
     try { tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); } catch(e){}
-    try { tg.openTelegramLink(BOT); } catch(e){ location.href = BOT; }
+    var gone = false;
+    function go(){ if (gone) return; gone = true; try { tg.openTelegramLink(BOT); } catch(e){ location.href = BOT; } }
+    track('cta_click', go);
+    setTimeout(go, 700);                          // не ждать Метрику дольше 0,7 с
   });
 })();
 </script>
