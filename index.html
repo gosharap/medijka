@@ -141,7 +141,7 @@ h1{
 
   <p class="cta-text rise d3">Чтобы попасть в <b>Медийку</b> и получить разбор аккаунта от&nbsp;меня&nbsp;— нажимай на кнопку</p>
 
-  <a class="btn rise d4" id="join" href="https://t.me/MedReels_Bot">
+  <a class="btn rise d4" id="join" href="https://t.me/MedReels_Bot?start=c1793397556980">
     Вступить в Медийку
     <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>
@@ -171,7 +171,9 @@ var BUCKET = 15;
 })();
 
 (function(){
-  var BOT = 'https://t.me/MedReels_Bot';
+  // ?start=c… — ссылка BotHelp на бота №5 «Оформление подписки в клуб»: запускает его с первого шага
+  // и новичку, и тому, кого BotHelp уже записал в подписчики при открытии Mini App (приветствие на таких может не сработать — 28.11 Аня нажала кнопку, а бот ей ничего не прислал)
+  var BOT = 'https://t.me/MedReels_Bot?start=c1793397556980';
   var tg = window.Telegram && window.Telegram.WebApp;
   var inTg = !!(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
 
